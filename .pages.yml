@@ -1,0 +1,98 @@
+media:
+  input: src/assets/posts
+  output: ../../assets/posts
+  categories: [image]
+
+content:
+  - name: posts
+    label: Posts
+    type: collection
+    path: src/content/posts
+    format: yaml-frontmatter
+    filename: '{primary}.md'
+    view:
+      fields: [title, category, publishDate, draft]
+    fields:
+      - { name: title, label: Title, type: string, required: true }
+      - { name: description, label: Description, type: text, required: true }
+      - { name: summary, label: Summary, type: text }
+      - { name: publishDate, label: Publish Date, type: date, required: true }
+      - { name: updatedDate, label: Updated Date, type: date }
+      - { name: draft, label: Draft, type: boolean, default: false }
+      - name: category
+        label: Category
+        type: select
+        required: true
+        options:
+          values:
+            - { value: growing-guides, label: Growing Guides }
+            - { value: garden-planning, label: Garden Planning }
+            - { value: gardening-methods, label: Gardening Methods }
+            - { value: soil-fertiliser-and-compost, label: 'Soil, Fertiliser, and Compost' }
+            - { value: seasonal-guides, label: Seasonal Guides }
+            - { value: pest-and-plant-problems, label: Pest and Plant Problems }
+            - { value: uncategorized, label: Uncategorized }
+      - name: tags
+        label: Tags
+        type: string
+        list: true
+      - { name: author, label: Author, type: string, default: Jaxiq New Zealand }
+      - name: featuredImage
+        label: Featured Image
+        type: image
+      - { name: featuredImageAlt, label: Featured Image Alt Text, type: string }
+      - name: quickFacts
+        label: Quick Facts
+        type: object
+        fields:
+          - { name: sun, label: Sun, type: string }
+          - { name: soil, label: Soil, type: string }
+          - { name: water, label: Water, type: string }
+          - { name: harvestWindow, label: Harvest Window, type: string }
+          - { name: difficulty, label: Difficulty, type: string }
+      - name: regionalWindows
+        label: Regional Planting Windows
+        type: object
+        list: true
+        fields:
+          - { name: region, label: Region, type: string, required: true }
+          - { name: sowIndoors, label: Sow Indoors, type: string }
+          - { name: sowOutdoors, label: Sow Outdoors, type: string }
+          - { name: transplant, label: Transplant, type: string }
+          - { name: harvest, label: Harvest, type: string }
+      - name: faqs
+        label: FAQs
+        type: object
+        list: true
+        fields:
+          - { name: question, label: Question, type: string, required: true }
+          - { name: answer, label: Answer, type: text, required: true }
+      - { name: canonicalUrl, label: Canonical URL, type: string }
+      - { name: noindex, label: Noindex, type: boolean, default: false }
+      - { name: body, label: Body, type: rich-text }
+
+  - name: pages
+    label: Pages
+    type: collection
+    path: src/content/pages
+    format: yaml-frontmatter
+    filename: '{primary}.md'
+    view:
+      fields: [title, widget, updatedDate, draft]
+    fields:
+      - { name: title, label: Title, type: string, required: true }
+      - { name: description, label: Description, type: text, required: true }
+      - { name: updatedDate, label: Updated Date, type: date }
+      - { name: draft, label: Draft, type: boolean, default: false }
+      - { name: noindex, label: Noindex, type: boolean, default: false }
+      - name: widget
+        label: Widget
+        type: select
+        default: none
+        options:
+          values:
+            - { value: none, label: None }
+            - { value: contact, label: Contact Form }
+            - { value: guestbook, label: Guestbook }
+            - { value: embed, label: Embed }
+      - { name: body, label: Body, type: rich-text }

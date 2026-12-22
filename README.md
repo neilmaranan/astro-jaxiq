@@ -81,6 +81,10 @@ Post frontmatter supports:
 
 Pages live in `src/content/pages/<slug>.md` and may set `widget` to `contact`, `guestbook`, `embed` or `none`.
 
+## Pages CMS
+
+The `.pages.yml` configuration enables editing posts, pages and media through [Pages CMS](https://pagescms.org). It exposes the posts and pages collections, including FAQs, quick facts, regional planting windows, categories and image uploads to `src/assets/posts/`.
+
 ## URL Structure
 
 - Posts and pages: `/<slug>/`
@@ -130,8 +134,8 @@ Target is Cloudflare Pages:
 
 Before launch:
 
-1. Create the D1 database and apply migrations — see `LAUNCH-CHECKLIST.md` and `wrangler.toml`.
-2. Replace `database_id` placeholder in `wrangler.toml`.
+1. Create the D1 database and apply migrations — see `LAUNCH-CHECKLIST.md` and `wrangler.jsonc`.
+2. Replace `database_id` placeholder in `wrangler.jsonc`.
 3. Configure Turnstile and Resend environment variables in Cloudflare Pages.
 4. Run `npm run verify` locally.
 5. Follow `LAUNCH-CHECKLIST.md` for DNS cutover and post-launch checks.

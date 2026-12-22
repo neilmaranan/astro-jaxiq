@@ -26,7 +26,7 @@ npx wrangler d1 create jaxiq-guestbook
 npx wrangler d1 migrations apply jaxiq-guestbook --remote
 ```
 
-Replace `database_id` in `wrangler.toml` with the ID returned by `wrangler d1 create`.
+Replace `database_id` in `wrangler.jsonc` with the ID returned by `wrangler d1 create`.
 
 Moderate guestbook entries by approving rows:
 
