@@ -3,7 +3,6 @@ import type { CollectionEntry } from 'astro:content';
 import { render } from 'astro:content';
 import BaseLayout from './BaseLayout.astro';
 import ContactForm from '../components/islands/ContactForm.svelte';
-import Guestbook from '../components/islands/Guestbook.svelte';
 import { buildSchemaGraph } from '../lib/schema';
 
 interface Props {
@@ -42,7 +41,6 @@ const siteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY ?? '';
     </div>
 
     {data.widget === 'contact' && <ContactForm siteKey={siteKey} client:visible />}
-    {data.widget === 'guestbook' && <Guestbook siteKey={siteKey} client:visible />}
     {data.widget === 'embed' && <slot name="embed" />}
   </article>
 </BaseLayout>

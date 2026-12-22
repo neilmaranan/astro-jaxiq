@@ -26,7 +26,7 @@ Generated from the WordPress REST export and conversion run on 2026-12-23.
 - 57 image downloads failed (HTTP errors from source). Those images retain their original remote URLs in Markdown/frontmatter and are listed in `tmp/migration-report.json`.
 - WordPress comments were not migrated.
 - Cookie consent banner and WP popular-posts widget were intentionally not ported; the footer "What's Popular" column shows the latest posts.
-- Form submissions use Cloudflare Turnstile, Resend (contact), and D1 (guestbook); configure secrets and D1 before launch.
+- Contact form submissions use Cloudflare Turnstile and Resend; configure those secrets before launch. The guestbook was removed, so no D1 database is required.
 
 ## Verification
 

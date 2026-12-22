@@ -205,7 +205,7 @@ export function toPage(page, ctx) {
   const slug = page.slug || (page.link || '').replace(/\/$/, '').split('/').pop();
   const title = stripTags(page.title?.rendered ?? page.title ?? slug);
   const description = page.yoast_head_json?.description || stripTags(page.excerpt?.rendered ?? '').slice(0, 160);
-  const widget = slug === 'contact-us' ? 'contact' : slug === 'guestbook' ? 'guestbook' : slug === 'embed-link' ? 'embed' : 'none';
+  const widget = slug === 'contact-us' ? 'contact' : slug === 'embed-link' ? 'embed' : 'none';
   const rawHtml = page.content?.rendered ?? '';
   const cleaned = stripWpNoise(rawHtml).replace(/<img([^>]+)>/gi, (m) => m.replace(/\sdata-src=/i, ' src='));
   const body = htmlToMarkdown(cleaned, {

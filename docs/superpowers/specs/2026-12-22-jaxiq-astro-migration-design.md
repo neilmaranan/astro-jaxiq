@@ -15,7 +15,7 @@ Migrate https://jaxiq.com (126 published posts, 8 pages, categories, tags, media
 - No database for content. Posts and pages are Markdown files in Astro Content Collections.
 - 1:1 URL parity with the live WordPress site.
 - Unified JSON-LD `@graph` per page: `Organization`, `WebSite`, `Article`, `FAQPage`, `BreadcrumbList`.
-- Svelte islands only for interactive widgets: site search (Pagefind), regional filter, contact form, guestbook.
+- Svelte islands only for interactive widgets: site search (Pagefind), regional filter, contact form.
 - Build-time tag registry (`src/data/tags.json`) kept in sync with post frontmatter.
 - Build-time auto-linking of tag names in rendered post bodies.
 - Build-time related posts computed from tag, category, and title similarity.
@@ -71,7 +71,7 @@ Migrate https://jaxiq.com (126 published posts, 8 pages, categories, tags, media
 - **Footer credit:** site-info reads `© <year> Jaxiq New Zealand. All rights reserved. Optimized by <a href="https://leoneil.com">Leoneil</a>`.
 - **Third-party snippets:** `src/components/HeaderCode.astro` included just before `</head>` in `BaseLayout.astro`; `src/components/FooterCode.astro` just before `</body>`. Both empty by default.
 - **Contact form:** replaces Contact Form 7 on `/contact-us/`; `ContactForm.svelte` posts to `/api/contact`, Turnstile verified, email via Resend API.
-- **Guestbook:** `Guestbook.svelte` plus `/api/guestbook` with Cloudflare D1 `guestbook` table; new entries default `approved = 0`.
+- **Guestbook:** Removed from scope. `/guestbook/` redirects to `/contact-us/`; no D1 database is required.
 - **Comments:** dropped.
 - **WordPress export:** prefers local WXR (`tmp/wp-export.xml`), falls back to batched REST (`per_page=10`, exponential backoff, checkpoint `tmp/wp-cache/`). Images downloaded from referenced URLs (including `cdn.diffusedcreations.com`) into `src/assets/posts/`.
 - **FAQ extraction:** parse `FAQPage` JSON-LD from legacy HTML into `faqs[]`, remove those script blocks from body HTML, strip WordPress shortcodes.
@@ -136,7 +136,7 @@ Migrate https://jaxiq.com (126 published posts, 8 pages, categories, tags, media
 
 - WP REST reachable: 126 posts, 8 pages, 651 media, 100+ tags.
 - Categories with published posts: growing-guides (69), garden-planning (23), gardening-methods (13), soil-fertiliser-and-compost (10), seasonal-guides (8), pest-and-plant-problems (7), uncategorized (1). tools-and-equipment has 0.
-- Pages: guestbook, embed-link, contact-us, about-us, disclaimer, affiliate-disclosure, terms-and-conditions, privacy-policy.
+- Pages: embed-link, contact-us, about-us, disclaimer, affiliate-disclosure, terms-and-conditions, privacy-policy.
 - Home: hero "Welcome to Jaxiq New Zealand" / "Bringing New Zealanders together through gardening." + post grid + pagination (9 pages).
 - Theme Hardinero has dark mode, header search, header banner, cookie banner, comment styles. Comments and cookie consent banner not ported.
 

@@ -6,6 +6,8 @@
 /page/1/ / 301
 /contact /contact-us/ 301
 /contact/ /contact-us/ 301
+/guestbook /contact-us/ 301
+/guestbook/ /contact-us/ 301
 /how-to-propagate-lemongrass/ /how-to-grow-lemongrass/ 301
 /spring-gardening-guide/ /spring-gardening-guide-nz-the-complete-kiwi-planting-calendar-for-september-to-november/ 301
 /summer-gardening-guide/ /summer-gardening-guide-nz-what-to-plant-water-and-protect-from-december-to-february/ 301

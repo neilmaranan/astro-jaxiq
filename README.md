@@ -5,13 +5,12 @@ Static Astro 5 site for [jaxiq.com](https://jaxiq.com), a New Zealand gardening 
 ## Stack
 
 - Astro 5 with Cloudflare adapter
-- Svelte 5 islands (site search, regional planting filter, contact form, guestbook)
+- Svelte 5 islands (site search, regional planting filter, contact form)
 - Pagefind static search
 - Content collections for Markdown posts and pages
 - Rehype plugin for automatic tag links
 - Schema.org JSON-LD (Organization, WebSite, Article, FAQPage, BreadcrumbList)
-- Cloudflare D1 for guestbook entries
-- Cloudflare Turnstile and Resend for forms
+- Cloudflare Turnstile and Resend for the contact form
 
 ## Quick Start
 
@@ -59,7 +58,6 @@ public/
   robots.txt
   logo.png, og-default.jpg
 tests/                   Unit tests for libs, scripts and routes
-migrations/              D1 SQL migrations
 ```
 
 ## Content Model
@@ -79,7 +77,7 @@ Post frontmatter supports:
 - `faqs`: `question`/`answer` pairs, rendered visibly and in JSON-LD
 - `canonicalUrl`, `noindex`
 
-Pages live in `src/content/pages/<slug>.md` and may set `widget` to `contact`, `guestbook`, `embed` or `none`.
+Pages live in `src/content/pages/<slug>.md` and may set `widget` to `contact`, `embed` or `none`.
 
 ## Pages CMS
 
@@ -134,11 +132,9 @@ Target is Cloudflare Pages:
 
 Before launch:
 
-1. Create the D1 database and apply migrations — see `LAUNCH-CHECKLIST.md` and `wrangler.jsonc`.
-2. Replace `database_id` placeholder in `wrangler.jsonc`.
-3. Configure Turnstile and Resend environment variables in Cloudflare Pages.
-4. Run `npm run verify` locally.
-5. Follow `LAUNCH-CHECKLIST.md` for DNS cutover and post-launch checks.
+1. Configure Turnstile and Resend environment variables in Cloudflare Pages.
+2. Run `npm run verify` locally.
+3. Follow `LAUNCH-CHECKLIST.md` for DNS cutover and post-launch checks.
 
 ## Documentation
 

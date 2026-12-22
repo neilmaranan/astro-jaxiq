@@ -17,28 +17,12 @@ Set these in Cloudflare Pages production and preview environments:
 - `CONTACT_TO_EMAIL`
 - `CONTACT_FROM_EMAIL`
 
-## D1 Guestbook
-
-Create the database and apply migrations:
-
-```bash
-npx wrangler d1 create jaxiq-guestbook
-npx wrangler d1 migrations apply jaxiq-guestbook --remote
-```
-
-Replace `database_id` in `wrangler.jsonc` with the ID returned by `wrangler d1 create`.
-
-Moderate guestbook entries by approving rows:
-
-```sql
-UPDATE guestbook SET approved = 1 WHERE id = <id>;
-```
-
 ## Turnstile
 
 - Create a Turnstile widget for `jaxiq.com` in the Cloudflare dashboard.
 - Set `PUBLIC_TURNSTILE_SITE_KEY` and `TURNSTILE_SECRET_KEY`.
-- Verify the contact form and guestbook submit successfully on preview.
+- Verify the contact form submits successfully on preview.
+- No D1 database is required; the guestbook was removed and `/guestbook/` redirects to `/contact-us/`.
 
 ## DNS Cutover
 

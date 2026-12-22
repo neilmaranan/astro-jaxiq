@@ -54,7 +54,7 @@ const pages = defineCollection({
     updatedDate: z.coerce.date().optional(),
     draft: z.boolean().default(false),
     noindex: z.boolean().default(false),
-    widget: z.enum(['none', 'contact', 'guestbook', 'embed']).default('none'),
+    widget: z.enum(['none', 'contact', 'embed']).default('none'),
   }),
 });
 

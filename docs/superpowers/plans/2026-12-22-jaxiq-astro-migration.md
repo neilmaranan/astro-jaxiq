@@ -5,9 +5,9 @@
 
 **Goal:** Port jaxiq.com (126 WordPress posts, 8 pages, taxonomies, media) to a static Astro 5 site with a faithful Hardinero theme clone, full URL/SEO parity, build-time tag sync/auto-linking, and build-time related posts.
 
-**Architecture:** Static Astro build with Markdown content collections under `src/content/posts/`, flat media in `src/assets/posts/`, one catch-all route for WordPress permalinks, Astro components reproducing Hardinero class names and stylesheet, Svelte islands for interactive widgets, and Cloudflare Workers endpoints for contact and guestbook. Tags and related posts run only at build time.
+**Architecture:** Static Astro build with Markdown content collections under `src/content/posts/`, flat media in `src/assets/posts/`, one catch-all route for WordPress permalinks, Astro components reproducing Hardinero class names and stylesheet, Svelte islands for interactive widgets, and a Cloudflare Workers endpoint for contact. Tags and related posts run only at build time.
 
-**Tech Stack:** Astro 5, TypeScript strict, Svelte 5 islands, Hardinero CSS (plain CSS), Pagefind, @astrojs/sitemap, @astrojs/rss, @astrojs/cloudflare, Cloudflare D1, Turnstile, Turndown, js-yaml, tsx, node:test.
+**Tech Stack:** Astro 5, TypeScript strict, Svelte 5 islands, Hardinero CSS (plain CSS), Pagefind, @astrojs/sitemap, @astrojs/rss, @astrojs/cloudflare, Turnstile, Turndown, js-yaml, tsx, node:test.
 
 **Spec:** `docs/superpowers/specs/2026-12-22-jaxiq-astro-migration-design.md`
 
@@ -28,7 +28,7 @@
 - Third-party code injection points: `src/components/HeaderCode.astro` before `</head>`, `src/components/FooterCode.astro` before `</body>`.
 - Footer credit: `© <year> Jaxiq New Zealand. All rights reserved. Optimized by <a href="https://leoneil.com">Leoneil</a>`.
 - Post page order: title/header -> article content -> trailer -> `<RelatedPosts />` -> `.meta-box`.
-- Contact and guestbook routes only use `export const prerender = false`.
+- The contact route only uses `export const prerender = false`.
 - Secrets from environment only; documented in `.env.example`.
 - Pagefind runs post-build: `build` = `astro build && pagefind --site dist`; tag sync runs automatically via `prebuild`.
 - `npm test` = `tsx --test tests/*.test.ts`.
@@ -93,7 +93,7 @@ git commit -m "chore: scaffold Astro project with Hardinero stylesheet"
 
 **Interfaces:**
 - `posts` collection schema per spec 4.1: `title`, `description`, `summary?`, `publishDate` (`z.coerce.date()`), `updatedDate?`, `draft` default `false`, `category`, `tags` default `[]`, `author` default `'Jaxiq New Zealand'`, `featuredImage` (`image().optional()`), `featuredImageAlt?`, `quickFacts?` `{ sun?, soil?, water?, harvestWindow?, difficulty? }`, `regionalWindows?` `Array<{ region, sowIndoors?, sowOutdoors?, transplant?, harvest? }>`, `faqs` default `[]` `Array<{ question, answer }>`, `canonicalUrl?` (`z.string().url().optional()`), `noindex` default `false`.
-- `pages` schema per spec 4.2: `title`, `description`, `updatedDate?`, `draft` default `false`, `noindex` default `false`, `widget` enum `['none','contact','guestbook','embed']` default `'none'`.
+- `pages` schema per spec 4.2: `title`, `description`, `updatedDate?`, `draft` default `false`, `noindex` default `false`, `widget` enum `['none','contact','embed']` default `'none'`.
 - `src/lib/content.ts`: `postPath(id: string): string` (`/${id}/`), `categoryPath(slug: string, page?: number): string` (`/${slug}/` or `/${slug}/page/${page}/`), `tagPath(slug: string, page?: number): string` (`/tag/${slug}/` or `/tag/${slug}/page/${page}/`).
 - Loaders: `glob({ pattern: '**/*.md', base: './src/content/posts' })` and pages base `'./src/content/pages'`. `entry.id` is filename without extension.
 
@@ -231,7 +231,7 @@ git commit -m "feat: add resilient WordPress export script"
 - `htmlToMarkdown(html: string, opts: { rewriteImage: (src: string) => string }): string`: Turndown (`atx` headings, fenced code blocks, `-` bullets), custom image rule applying `rewriteImage`.
 - `toPost(post, { categories, tags, media, images }): { slug: string; markdown: string; warnings: string[] }`: frontmatter `title`, `description` (`yoast_head_json?.description` or stripped excerpt), `publishDate` (`post.date`), `updatedDate` (`post.modified` when different), `draft: post.status !== 'publish'`, `category` (first category slug; fallback `uncategorized`), `tags` (slugs), `featuredImage` relative local path `'../../assets/posts/<file>'` when local map has it else original URL + warning, `featuredImageAlt`, `faqs`; body from `extractFaqs` -> `stripWpNoise` -> `htmlToMarkdown`.
 - Inline body images rewritten to relative `'../../assets/posts/<file>'` from media map; unresolved kept as original URL + warning.
-- `toPage(page, { media }): { slug, markdown }`: frontmatter per pages schema; `widget: 'contact'` for `contact-us`, `'guestbook'` for `guestbook`, `'embed'` for `embed-link`, else `'none'`.
+- `toPage(page, { media }): { slug, markdown }`: frontmatter per pages schema; `widget: 'contact'` for `contact-us`, `'embed'` for `embed-link`, else `'none'`.
 - `collectLegacyUrls({ posts, pages, categories, tags }): string[]`: root paths for every published post/page, category/tag with >=1 published post, pagination pages (`/page/N/`, `/<cat>/page/N/`, `/tag/<tag>/page/N/`) with page size 15, plus `/feed/`, `/feed`, `/comments/feed/`, `/wp-sitemap.xml`.
 - `toTagsJson(tags): { slug: string; name: string }[]`: initial `src/data/tags.json` from WP tag terms (slug + WP name, preserving API order); sync script later appends missing slugs only.
 - CLI `node scripts/convert-to-md.mjs`: reads `tmp/wp-cache/*.json`, writes Markdown files, writes `src/data/categories.json` (`[{ slug, name, description }]` for count > 0), `src/data/tags.json`, `tmp/legacy-urls.json`, `tmp/migration-report.json` (`{ posts, pages, imagesDownloaded, faqsExtracted, missingDescriptions: string[], missingImages: string[], warnings: string[] }`).
@@ -425,7 +425,7 @@ git commit -m "feat: add build-time related posts ranking and component"
 - `src/lib/schema.ts` exports `buildSchemaGraph(input: { site: string; canonicalUrl: string; post?: { title: string; description: string; publishDate: Date; updatedDate?: Date; image?: string; category: string; tags: string[]; author: string; faqs: { question: string; answer: string }[] }; breadcrumbs?: { name: string; url: string }[] }): object[]`. Always `Organization` (`@id https://jaxiq.com/#organization`, name `Jaxiq New Zealand`, url, logo `https://jaxiq.com/logo.png`, `inLanguage: 'en-NZ'`) and `WebSite` (`@id https://jaxiq.com/#website`). With `post`: `Article` per spec 5.1.2 (`@id ${canonicalUrl}#article`, ISO dates, organization refs, `mainEntityOfPage`, `articleSection`, `keywords`, `inLanguage`). With `post.faqs.length > 0`: `FAQPage` (`@id ${canonicalUrl}#faq`, `mainEntity` Question/Answer). With `breadcrumbs`: `BreadcrumbList` (`@id ${canonicalUrl}#breadcrumb`). Also exports `faqMatchesVisible(faqs, visibleHtml): boolean` (strip script tags, decode `&amp; &lt; &gt; &#39; &quot; &nbsp;`, collapse whitespace, require every question/answer substring).
 - `SchemaGraph.astro` props `{ graph: object[] }` renders exactly one `<script type="application/ld+json" set:html={JSON.stringify({ '@context': 'https://schema.org', '@graph': graph })} />`.
 - `PostLayout.astro` props `{ entry: CollectionEntry<'posts'>; related: CollectionEntry<'posts'>[] }`. Order: `article.single-post-container.content-width-full` > `header.entry-header` (`h1.single-title`, `.post-meta` top meta if desired) -> optional `.summary-callout` when `summary` -> `QuickFacts` -> `figure.single-thumbnail` -> `div.post-content` rendered Markdown -> trailer slot/content -> `<RelatedPosts posts={related} />` -> `.meta-box` (categories/tags/date links). `FaqSection` and `RegionalTable` stay in content flow where present; `FaqSection` renders `<section aria-labelledby="faq-heading">`, `<h2 id="faq-heading">Frequently Asked Questions</h2>`, visible `<dl>` with exact `frontmatter.faqs` text. `AuthorBox` after related/meta as low-priority block.
-- `PageLayout.astro` props `{ entry: CollectionEntry<'pages'> }`; `widget` renders ContactForm (`'contact'`), Guestbook (`'guestbook'`), embed slot (`'embed'`), or nothing.
+- `PageLayout.astro` props `{ entry: CollectionEntry<'pages'> }`; `widget` renders ContactForm (`'contact'`), embed slot (`'embed'`), or nothing.
 - `QuickFacts.astro` props `{ facts: { sun?, soil?, water?, harvestWindow?, difficulty? } }` semantic `<dl>` grid labels Sun, Soil, Water, Harvest, Difficulty.
 - `RegionalTable.astro` props `{ windows: RegionalWindow[] }` renders `<table>` columns Region, Sow Indoors, Sow Outdoors, Transplant, Harvest; optional `data-regional-static` attribute on wrapper.
 - Breadcrumbs: Home -> Category (skip link if category empty) -> Post; tags/categories use `categoryPath`/`tagPath`/`postPath`.
@@ -528,32 +528,30 @@ git commit -m "feat: add Pagefind search and regional planting filter islands"
 
 ---
 
-### Task 12: Contact and guestbook forms, endpoints and D1 migration
+### Task 12: Contact form and endpoint (Turnstile + Resend)
 
 **Files:**
-- Create: `src/lib/validate.ts`, `src/lib/turnstile.ts`, `src/pages/api/contact.ts`, `src/pages/api/guestbook.ts`, `src/components/islands/ContactForm.svelte`, `src/components/islands/Guestbook.svelte`, `migrations/0001_guestbook.sql`, `.env.example`, `wrangler.toml`
+- Create: `src/lib/validate.ts`, `src/lib/turnstile.ts`, `src/pages/api/contact.ts`, `src/components/islands/ContactForm.svelte`, `.env.example`, `wrangler.jsonc`
 - Modify: `src/layouts/PageLayout.astro`
 - Tests: `tests/validate.test.ts`
 
 **Interfaces:**
-- `src/lib/validate.ts`: `validateContact(body: unknown): { ok: true; value: { name: string; email: string; message: string; token: string } } | { ok: false; errors: string[] }` (name 1–100, email regex, message 1–5000, token non-empty); `validateGuestbook(body: unknown): { ok: true; value: { name: string; message: string; token: string } } | { ok: false; errors: string[] }` (name 1–80, message 1–1000).
+- `src/lib/validate.ts`: `validateContact(body: unknown): { ok: true; value: { name: string; email: string; message: string; token: string } } | { ok: false; errors: string[] }` (name 1-100, email regex, message 1-5000, token non-empty).
 - `src/lib/turnstile.ts`: `verifyTurnstile(token: string, secret: string): Promise<boolean>` POST form-encoded to `https://challenges.cloudflare.com/turnstile/v0/siteverify`.
 - `src/pages/api/contact.ts`: `prerender = false`; POST parses JSON, validates, verifies Turnstile via `context.locals.runtime.env.TURNSTILE_SECRET_KEY`, sends via Resend `POST https://api.resend.com/emails` (`RESEND_API_KEY`, `CONTACT_FROM_EMAIL`, `CONTACT_TO_EMAIL`); returns `{ ok: true }` 200; 400 validation/turnstile; 500 send failure without details.
-- `src/pages/api/guestbook.ts`: `prerender = false`; GET approved entries from `env.DB` (`SELECT id, name, message, created_at FROM guestbook WHERE approved = 1 ORDER BY created_at DESC LIMIT 100`); POST validates, Turnstile, inserts `approved = 0`, returns 201 `{ ok: true, pending: true }`.
-- `migrations/0001_guestbook.sql`: table with id, name, message, approved default 0, created_at default CURRENT_TIMESTAMP.
-- `wrangler.toml`: `name = "jaxiq"`, `compatibility_date = "2026-12-01"`, `pages_build_output_dir = "dist"`, D1 binding `DB` with `database_name = "jaxiq-guestbook"`, `database_id = "REPLACE_WITH_D1_ID"`.
+- `wrangler.jsonc`: `name = "jaxiq"`, `compatibility_date = "2026-12-01"`, `pages_build_output_dir = "./dist"`, no D1 binding.
 - `.env.example`: `PUBLIC_TURNSTILE_SITE_KEY=`, `TURNSTILE_SECRET_KEY=`, `RESEND_API_KEY=`, `CONTACT_TO_EMAIL=`, `CONTACT_FROM_EMAIL=`.
 - `ContactForm.svelte` props `{ siteKey: string }`; Turnstile script on mount, POST `/api/contact`, success/error states.
-- `Guestbook.svelte` props `{ siteKey: string }`; GET entries on mount, POST form, "awaiting moderation" after 201. Mounted `client:visible`.
+- Guestbook removed from scope; `/guestbook/` redirects to `/contact-us/`. No D1 database is required.
 
 - [ ] **Step 1: Write validation tests**
 
-`tests/validate.test.ts`: valid contact passes; bad email/empty message errors; valid guestbook passes; message over 1000 chars fails.
+`tests/validate.test.ts`: valid contact passes; bad email/empty message errors.
 
 Run: `npx tsx --test tests/validate.test.ts`
 Expected: FAIL module missing.
 
-- [ ] **Step 2: Implement validation, endpoints, components, migration**
+- [ ] **Step 2: Implement validation, contact endpoint, component, wrangler config**
 
 - [ ] **Step 3: Run tests and build**
 
@@ -563,8 +561,8 @@ Expected: PASS.
 - [ ] **Step 4: Commit**
 
 ```bash
-git add src/lib src/pages/api src/components/islands src/layouts/PageLayout.astro migrations wrangler.toml .env.example tests/validate.test.ts
-git commit -m "feat: add contact and guestbook endpoints with Turnstile and D1"
+git add src/lib src/pages/api src/components/islands src/layouts/PageLayout.astro wrangler.jsonc .env.example tests/validate.test.ts
+git commit -m "feat: add contact form endpoint with Turnstile"
 ```
 
 ---
@@ -579,7 +577,7 @@ git commit -m "feat: add contact and guestbook endpoints with Turnstile and D1"
 - `public/_redirects` rules: `/feed/ /rss.xml 301`, `/feed /rss.xml 301`, `/comments/feed/ /rss.xml 301`, `/wp-sitemap.xml /sitemap-index.xml 301`, `/author/* /about-us/ 301`, `/page/1/ / 301`, plus language-prefixed legacy URLs if present in Search Console inventory (confirm, do not guess).
 - `scripts/verify-redirects.mjs`: reads `tmp/legacy-urls.json` and `public/_redirects`; checks `dist/<path>/index.html` or file exists, or a `_redirects` rule matches (exact or `*` prefix); prints missing list; exits 1 if any missing. Also scans `dist/**/*.html` internal `href="/..."` anchors for missing targets; strips query/hash.
 - `MIGRATION-REPORT.md`: fill from `tmp/migration-report.json` (posts, pages, images downloaded, FAQs extracted, missing descriptions, warnings/missing images).
-- `LAUNCH-CHECKLIST.md`: Cloudflare Pages build command, output `dist`, env vars, D1 create + `wrangler d1 migrations apply jaxiq-guestbook --remote`, Turnstile keys, DNS cutover, GSC sitemap submission, Rich Results spot-check, `/feed/` redirect test.
+- `LAUNCH-CHECKLIST.md`: Cloudflare Pages build command, output `dist`, env vars, Turnstile keys, DNS cutover, GSC sitemap submission, Rich Results spot-check, `/feed/` redirect test.
 
 - [ ] **Step 1: Write redirects and verify script**
 
@@ -604,7 +602,7 @@ git commit -m "chore: add redirects, verification script and launch docs"
 
 ## Self-Review Notes
 
-- Spec coverage: 13 tasks map to the updated spec. Export (Task 4) handles WXR/REST retry/checkpoint and flat `src/assets/posts/` downloads; converter (Task 5) extracts FAQs, strips shortcodes/JSON-LD, writes categories/tags data; tags sync/auto-link (Task 7); related posts (Task 8); layouts/schema/GEO with post page order and footer credit/header/footer code blocks (Tasks 3, 9); routes/feeds/sitemap (Task 10); islands (Task 11); endpoints/D1/Turnstile (Task 12); redirects/verify/docs (Task 13).
+- Spec coverage: 13 tasks map to the updated spec. Export (Task 4) handles WXR/REST retry/checkpoint and flat `src/assets/posts/` downloads; converter (Task 5) extracts FAQs, strips shortcodes/JSON-LD, writes categories/tags data; tags sync/auto-link (Task 7); related posts (Task 8); layouts/schema/GEO with post page order and footer credit/header/footer code blocks (Tasks 3, 9); routes/feeds/sitemap (Task 10); islands (Task 11); contact endpoint/Turnstile (Task 12); redirects/verify/docs (Task 13).
 - Deviations from brief recorded in spec: top-level category URLs, no `/blog/`, no Tailwind, comments dropped, cookie consent banner not ported, WP popular-posts replaced with latest posts, images flat under `src/assets/posts/`.
 - Types/names consistent: collection is `posts`; `CollectionEntry<'posts'>` everywhere; `buildSchemaGraph` shared; routes use `kind: 'post' | 'page' | 'archive'`; paths helpers `postPath`/`categoryPath`/`tagPath`; rehype and related-posts modules pure and unit-tested.
 - Tests: `tsx --test tests/*.test.ts`; per-task single commands use `npx tsx --test`.

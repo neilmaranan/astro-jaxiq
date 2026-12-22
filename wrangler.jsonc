@@ -3,12 +3,5 @@
   "name": "jaxiq",
   "compatibility_date": "2026-12-01",
   "compatibility_flags": ["nodejs_compat"],
-  "pages_build_output_dir": "./dist",
-  "d1_databases": [
-    {
-      "binding": "DB",
-      "database_name": "jaxiq-guestbook",
-      "database_id": "51718488-d765-453c-8440-8d9c332f45e9"
-    }
-  ]
+  "pages_build_output_dir": "./dist"
 }

@@ -93,6 +93,5 @@ content:
           values:
             - { value: none, label: None }
             - { value: contact, label: Contact Form }
-            - { value: guestbook, label: Guestbook }
             - { value: embed, label: Embed }
       - { name: body, label: Body, type: rich-text }
