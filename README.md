@@ -54,7 +54,7 @@ scripts/
   verify-jsonld.mjs      Built HTML JSON-LD and FAQ verification
   verify-redirects.mjs   Legacy URL and internal link verification
 public/
-  _redirects             Cloudflare Pages redirect rules
+  _redirects             Cloudflare Workers redirect rules
   robots.txt
   logo.png, og-default.jpg
 tests/                   Unit tests for libs, scripts and routes
@@ -112,7 +112,7 @@ Post pages render Organization, WebSite, Article, FAQPage (when FAQs exist) and 
 
 ## Environment Variables
 
-Copy `.env.example` to `.env` for local development. Production values belong in Cloudflare Pages.
+Copy `.env.example` to `.env` for local development. Production values belong in Cloudflare Workers. `PUBLIC_TURNSTILE_SITE_KEY` is needed at build time; server secrets are set with `wrangler secret put`.
 
 ```bash
 PUBLIC_TURNSTILE_SITE_KEY=
@@ -124,15 +124,29 @@ CONTACT_FROM_EMAIL=
 
 ## Deployment
 
-Target is Cloudflare Pages:
+Target is Cloudflare Workers:
 
 - Build command: `npm run build`
-- Output directory: `dist`
+- Deploy command: `npx wrangler deploy`
+- Worker entry: `dist/_worker.js/index.js`
+- Static assets: `dist`
 - Node version: 22+
+- API token permission: `Workers Scripts: Edit`
+
+Set server secrets before launch:
+
+```bash
+npx wrangler secret put TURNSTILE_SECRET_KEY
+npx wrangler secret put RESEND_API_KEY
+npx wrangler secret put CONTACT_TO_EMAIL
+npx wrangler secret put CONTACT_FROM_EMAIL
+```
+
+Set `PUBLIC_TURNSTILE_SITE_KEY` as a build-time variable in the Workers build configuration.
 
 Before launch:
 
-1. Configure Turnstile and Resend environment variables in Cloudflare Pages.
+1. Configure Turnstile and Resend variables and secrets in Cloudflare Workers.
 2. Run `npm run verify` locally.
 3. Follow `LAUNCH-CHECKLIST.md` for DNS cutover and post-launch checks.
 

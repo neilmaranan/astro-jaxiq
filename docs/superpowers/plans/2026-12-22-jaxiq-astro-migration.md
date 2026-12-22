@@ -539,7 +539,7 @@ git commit -m "feat: add Pagefind search and regional planting filter islands"
 - `src/lib/validate.ts`: `validateContact(body: unknown): { ok: true; value: { name: string; email: string; message: string; token: string } } | { ok: false; errors: string[] }` (name 1-100, email regex, message 1-5000, token non-empty).
 - `src/lib/turnstile.ts`: `verifyTurnstile(token: string, secret: string): Promise<boolean>` POST form-encoded to `https://challenges.cloudflare.com/turnstile/v0/siteverify`.
 - `src/pages/api/contact.ts`: `prerender = false`; POST parses JSON, validates, verifies Turnstile via `context.locals.runtime.env.TURNSTILE_SECRET_KEY`, sends via Resend `POST https://api.resend.com/emails` (`RESEND_API_KEY`, `CONTACT_FROM_EMAIL`, `CONTACT_TO_EMAIL`); returns `{ ok: true }` 200; 400 validation/turnstile; 500 send failure without details.
-- `wrangler.jsonc`: `name = "jaxiq"`, `compatibility_date = "2026-12-01"`, `pages_build_output_dir = "./dist"`, no D1 binding.
+- `wrangler.jsonc`: `name = "astro-jaxiq"`, `compatibility_date = "2026-12-01"`, `compatibility_flags = ["nodejs_compat"]`, `main = "./dist/_worker.js/index.js"`, `assets = { directory: "./dist", binding: "ASSETS" }`; no `pages_build_output_dir`, no D1 binding. Deployment target is Cloudflare Workers (`wrangler deploy`), not Pages.
 - `.env.example`: `PUBLIC_TURNSTILE_SITE_KEY=`, `TURNSTILE_SECRET_KEY=`, `RESEND_API_KEY=`, `CONTACT_TO_EMAIL=`, `CONTACT_FROM_EMAIL=`.
 - `ContactForm.svelte` props `{ siteKey: string }`; Turnstile script on mount, POST `/api/contact`, success/error states.
 - Guestbook removed from scope; `/guestbook/` redirects to `/contact-us/`. No D1 database is required.
@@ -577,7 +577,7 @@ git commit -m "feat: add contact form endpoint with Turnstile"
 - `public/_redirects` rules: `/feed/ /rss.xml 301`, `/feed /rss.xml 301`, `/comments/feed/ /rss.xml 301`, `/wp-sitemap.xml /sitemap-index.xml 301`, `/author/* /about-us/ 301`, `/page/1/ / 301`, plus language-prefixed legacy URLs if present in Search Console inventory (confirm, do not guess).
 - `scripts/verify-redirects.mjs`: reads `tmp/legacy-urls.json` and `public/_redirects`; checks `dist/<path>/index.html` or file exists, or a `_redirects` rule matches (exact or `*` prefix); prints missing list; exits 1 if any missing. Also scans `dist/**/*.html` internal `href="/..."` anchors for missing targets; strips query/hash.
 - `MIGRATION-REPORT.md`: fill from `tmp/migration-report.json` (posts, pages, images downloaded, FAQs extracted, missing descriptions, warnings/missing images).
-- `LAUNCH-CHECKLIST.md`: Cloudflare Pages build command, output `dist`, env vars, Turnstile keys, DNS cutover, GSC sitemap submission, Rich Results spot-check, `/feed/` redirect test.
+- `LAUNCH-CHECKLIST.md`: Cloudflare Workers deployment (`npm run build`, `npx wrangler deploy`), output `dist`, env vars/secrets via `wrangler secret put` or dashboard, Turnstile keys, Workers token needs `Workers Scripts: Edit`, custom domain/DNS cutover, GSC sitemap submission, Rich Results spot-check, `/feed/` redirect test.
 
 - [ ] **Step 1: Write redirects and verify script**
 
@@ -596,6 +596,41 @@ Expected: all pass with zero errors; every URL in `tmp/legacy-urls.json` resolve
 ```bash
 git add public/_redirects scripts/verify-redirects.mjs LAUNCH-CHECKLIST.md MIGRATION-REPORT.md
 git commit -m "chore: add redirects, verification script and launch docs"
+```
+
+---
+
+### Task 14: Switch deployment from Cloudflare Pages to Workers
+
+**Why:** Existing deployment workflow uses `wrangler deploy` with a Workers token. `pages_build_output_dir` makes Wrangler target the Pages API and fail with `Authentication error [code: 10000]` unless the token has `Cloudflare Pages: Edit`.
+
+**Files:**
+- Modify: `wrangler.jsonc`, `README.md`, `LAUNCH-CHECKLIST.md`, `MIGRATION-REPORT.md`
+- Test: `npm run build`, `npx wrangler deploy --dry-run`, `npm run verify`
+
+**Interfaces:**
+- `wrangler.jsonc`: `name = "astro-jaxiq"`, `compatibility_date = "2026-12-01"`, `compatibility_flags = ["nodejs_compat"]`, `main = "./dist/_worker.js/index.js"`, `assets = { directory: "./dist", binding: "ASSETS" }`; remove `pages_build_output_dir`; no D1 binding.
+- `README.md` / `LAUNCH-CHECKLIST.md`: document Workers build command `npm run build`, deploy command `npx wrangler deploy`, `wrangler secret put` for `TURNSTILE_SECRET_KEY`, `RESEND_API_KEY`, `CONTACT_TO_EMAIL`, `CONTACT_FROM_EMAIL`, build-time `PUBLIC_TURNSTILE_SITE_KEY` var, token permission `Workers Scripts: Edit`, custom domain via Workers route, and `/feed/` redirect verification.
+- `public/_redirects` remains in `dist/` assets; verify redirects work on Workers static assets after deploy.
+
+- [x] **Step 1: Update `wrangler.jsonc` to Workers config**
+
+- [x] **Step 2: Update README, launch checklist, migration report**
+
+- [x] **Step 3: Verify build and deploy config**
+
+Run:
+```bash
+npm run verify
+npx wrangler deploy --dry-run
+```
+Expected: verify passes; dry-run recognizes worker entry and static assets, and calls no Pages API.
+
+- [x] **Step 4: Commit**
+
+```bash
+git add wrangler.jsonc README.md LAUNCH-CHECKLIST.md MIGRATION-REPORT.md docs/superpowers/plans/2026-12-22-jaxiq-astro-migration.md
+git commit -m "chore: deploy to Cloudflare Workers instead of Pages"
 ```
 
 ---

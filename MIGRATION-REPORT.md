@@ -20,6 +20,7 @@ Generated from the WordPress REST export and conversion run on 2026-12-23.
 - Build-time tag sync data written to `src/data/tags.json`.
 - Category metadata written to `src/data/categories.json`.
 - Legacy URL inventory written to `tmp/legacy-urls.json`; all URLs resolve to a built page or a rule in `public/_redirects`.
+- Deployment target is Cloudflare Workers with `wrangler.jsonc` (`main` worker entry plus `dist` static assets), deployed with `npx wrangler deploy`.
 
 ## Known Gaps / Warnings
 
