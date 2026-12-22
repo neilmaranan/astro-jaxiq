@@ -1,0 +1,39 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PostCard from '../../components/PostCard.astro';
+import Pagination from '../../components/Pagination.astro';
+import { PAGE_SIZE, paginate } from '../../lib/routes';
+import { buildSchemaGraph } from '../../lib/schema';
+
+export async function getStaticPaths() {
+  const all = (await getCollection('posts'))
+    .filter((p) => !p.data.draft)
+    .sort((a, b) => b.data.publishDate.getTime() - a.data.publishDate.getTime());
+  const pages = paginate(all, PAGE_SIZE);
+  return pages.slice(1).map((items, index) => ({
+    params: { page: String(index + 2) },
+    props: { items, page: index + 2, totalPages: pages.length },
+  }));
+}
+
+const { items, page, totalPages } = Astro.props;
+const canonicalUrl = `https://jaxiq.com/page/${page}/`;
+const graph = buildSchemaGraph({ site: 'https://jaxiq.com', canonicalUrl });
+---
+
+<BaseLayout
+  title={`Page ${page} | Jaxiq New Zealand`}
+  description="Gardening guides and articles from New Zealand."
+  canonicalUrl={canonicalUrl}
+  graph={graph}
+>
+  <div class="post-grid">
+    {items.map((entry) => <PostCard entry={entry} />)}
+  </div>
+  <Pagination
+    currentPage={page}
+    totalPages={totalPages}
+    hrefFor={(p) => (p === 1 ? '/' : `/page/${p}/`)}
+  />
+</BaseLayout>

@@ -1,0 +1,48 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { Image } from 'astro:assets';
+import { RELATED_HEADING } from '../lib/related-posts';
+
+interface Props {
+  posts: CollectionEntry<'posts'>[];
+}
+const { posts } = Astro.props;
+---
+
+{posts.length > 0 && (
+  <section class="related-posts" aria-labelledby="related-posts-heading">
+    <h2 id="related-posts-heading">{RELATED_HEADING}</h2>
+    <ul class="post-grid">
+      {posts.map((post) => {
+        const image = post.data.featuredImage;
+        const local = image && typeof image !== 'string' ? image : null;
+        const remote = typeof image === 'string' ? image : null;
+        return (
+          <li class="post-card">
+            <a href={`/${post.id}/`} class="post-thumbnail">
+              {local && (
+                <Image
+                  src={local}
+                  alt={post.data.featuredImageAlt || post.data.title}
+                  loading="lazy"
+                  decoding="async"
+                  widths={[320, 640, 960]}
+                  sizes="(max-width: 768px) 100vw, 320px"
+                />
+              )}
+              {remote && (
+                <img
+                  src={remote}
+                  alt={post.data.featuredImageAlt || post.data.title}
+                  loading="lazy"
+                  decoding="async"
+                />
+              )}
+            </a>
+            <h3 class="entry-title"><a href={`/${post.id}/`}>{post.data.title}</a></h3>
+          </li>
+        );
+      })}
+    </ul>
+  </section>
+)}

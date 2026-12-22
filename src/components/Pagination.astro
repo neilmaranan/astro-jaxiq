@@ -1,0 +1,35 @@
+---
+interface Props {
+  currentPage: number;
+  totalPages: number;
+  hrefFor: (page: number) => string;
+}
+const { currentPage, totalPages, hrefFor } = Astro.props;
+const pages: (number | 'dots')[] = [];
+for (let p = 1; p <= totalPages; p++) {
+  if (p === 1 || p === totalPages || Math.abs(p - currentPage) <= 1) {
+    pages.push(p);
+  } else if (pages[pages.length - 1] !== 'dots') {
+    pages.push('dots');
+  }
+}
+---
+{totalPages > 1 && (
+  <nav class="navigation pagination" aria-label="Posts">
+    <h2 class="screen-reader-text">Posts navigation</h2>
+    <div class="nav-links">
+      {pages.map((p) =>
+        p === 'dots' ? (
+          <span class="page-numbers dots">&hellip;</span>
+        ) : p === currentPage ? (
+          <span aria-current="page" class="page-numbers current">{p}</span>
+        ) : (
+          <a class="page-numbers" href={hrefFor(p)}>{p}</a>
+        ),
+      )}
+      {currentPage < totalPages && (
+        <a class="next page-numbers" href={hrefFor(currentPage + 1)}>→</a>
+      )}
+    </div>
+  </nav>
+)}

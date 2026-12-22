@@ -1,0 +1,34 @@
+{
+  "seasonal": [
+    { "label": "Autumn Gardening Guide", "href": "/the-ultimate-autumn-gardening-guide-how-to-plant-prep-and-harvest-for-a-thriving-winter-garden/" },
+    { "label": "Winter Gardening Guide", "href": "/winter-gardening-guide-how-to-grow-protect-and-plan-a-thriving-garden/" },
+    { "label": "Spring Gardening Guide", "href": "/spring-gardening-guide-nz-the-complete-kiwi-planting-calendar-for-september-to-november/" },
+    { "label": "Summer Gardening Guide", "href": "/summer-gardening-guide-nz-what-to-plant-water-and-protect-from-december-to-february/" },
+    { "label": "What to Plant in January", "href": "/what-to-plant-in-january-nz/" },
+    { "label": "What to Plant in December", "href": "/what-to-plant-in-december-in-nz-the-complete-summer-gardening-guide-for-kiwi-growers/" },
+    { "label": "What to Plant in November", "href": "/what-to-plant-in-november-in-nz-the-complete-spring-gardening-guide-for-kiwi-growers/" },
+    { "label": "What to Plant in October", "href": "/what-to-plant-in-october-nzs-ultimate-spring-gardening-guide/" },
+    { "label": "What to Plant in September", "href": "/what-to-plant-in-september-nz-the-ultimate-spring-gardening-guide/" },
+    { "label": "What to Plant in August", "href": "/what-to-plant-in-august-a-comprehensive-late-winter-gardening-guide/" }
+  ],
+  "featured": [
+    { "label": "How to Grow Strawberry", "href": "/how-to-grow-strawberries-in-nz-a-complete-kiwi-gardeners-guide/" },
+    { "label": "How to Grow Carrots", "href": "/how-to-grow-carrots-in-new-zealand-the-complete-kiwi-gardeners-guide/" },
+    { "label": "How to Grow Beetroot", "href": "/how-to-grow-beetroot-in-new-zealand-a-complete-kiwi-gardeners-guide/" },
+    { "label": "How to Grow Lettuce", "href": "/how-to-grow-lettuce-in-nz-a-complete-spring-vegetable-planting-guide/" },
+    { "label": "How to Grow Peas", "href": "/how-to-grow-peas-in-nz-the-complete-kiwi-gardeners-guide/" },
+    { "label": "How to Grow Spring Onions", "href": "/how-to-grow-spring-onions-in-nz-a-complete-spring-gardening-guide/" },
+    { "label": "How to Grow Silverbeet", "href": "/how-to-grow-silverbeet-in-new-zealand-a-complete-kiwi-growing-guide/" },
+    { "label": "How to Grow Cauliflower", "href": "/how-to-grow-cauliflower-in-new-zealand-a-complete-spring-gardening-guide/" },
+    { "label": "How to Grow Broccoli", "href": "/how-to-grow-broccoli-in-new-zealand/" },
+    { "label": "How to Grow Radishes", "href": "/how-to-grow-radishes-in-nz-the-fast-foolproof-root-crop-for-every-kiwi-garden/" }
+  ],
+  "addUs": [
+    { "label": "About Us", "href": "/about-us/" },
+    { "label": "Contact Us", "href": "/contact-us/" },
+    { "label": "Affiliate Disclosure", "href": "/affiliate-disclosure/" },
+    { "label": "Privacy Policy", "href": "/privacy-policy/" },
+    { "label": "Terms and Conditions", "href": "/terms-and-conditions/" },
+    { "label": "Disclaimer", "href": "/disclaimer/" }
+  ]
+}

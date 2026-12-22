@@ -1,0 +1,30 @@
+---
+interface Props {
+  facts: {
+    sun?: string;
+    soil?: string;
+    water?: string;
+    harvestWindow?: string;
+    difficulty?: string;
+  };
+}
+const { facts } = Astro.props;
+const rows = [
+  { label: 'Sun', value: facts.sun },
+  { label: 'Soil', value: facts.soil },
+  { label: 'Water', value: facts.water },
+  { label: 'Harvest', value: facts.harvestWindow },
+  { label: 'Difficulty', value: facts.difficulty },
+].filter((row) => row.value);
+---
+
+{rows.length > 0 && (
+  <dl class="quick-facts">
+    {rows.map((row) => (
+      <div>
+        <dt>{row.label}</dt>
+        <dd>{row.value}</dd>
+      </div>
+    ))}
+  </dl>
+)}

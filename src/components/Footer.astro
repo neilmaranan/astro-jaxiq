@@ -1,0 +1,74 @@
+---
+import { getCollection } from 'astro:content';
+import links from '../data/footer-links.json';
+
+const latest = (await getCollection('posts'))
+  .filter((post) => !post.data.draft)
+  .sort((a, b) => b.data.publishDate.getTime() - a.data.publishDate.getTime())
+  .slice(0, 8);
+const year = new Date().getFullYear();
+---
+<footer class="site-footer">
+  <div class="footer-widgets-area">
+    <div class="container footer-grid">
+      <div class="footer-column">
+        <div class="widget widget_block">
+          <h3 class="wp-block-heading">What's Popular</h3>
+        </div>
+        <div class="widget widget_block">
+          <ul class="menu">
+            {latest.map((post) => (
+              <li>
+                <a href={`/${post.id}/`}>{post.data.title}</a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
+      <div class="footer-column">
+        <div class="widget widget_block">
+          <h3 class="wp-block-heading">Seasonal Guides</h3>
+        </div>
+        <div class="widget widget_nav_menu">
+          <ul class="menu">
+            {links.seasonal.map((link) => (
+              <li><a href={link.href}>{link.label}</a></li>
+            ))}
+          </ul>
+        </div>
+      </div>
+      <div class="footer-column">
+        <div class="widget widget_block">
+          <h3 class="wp-block-heading">Featured Growing Guides</h3>
+        </div>
+        <div class="widget widget_nav_menu">
+          <ul class="menu">
+            {links.featured.map((link) => (
+              <li><a href={link.href}>{link.label}</a></li>
+            ))}
+          </ul>
+        </div>
+      </div>
+      <div class="footer-column">
+        <div class="widget widget_block">
+          <h3 class="wp-block-heading">Add Us</h3>
+        </div>
+        <div class="widget widget_nav_menu">
+          <ul class="menu">
+            {links.addUs.map((link) => (
+              <li><a href={link.href}>{link.label}</a></li>
+            ))}
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="footer-inner">
+    <div class="container">
+      <div class="site-info">
+        © {year} Jaxiq New Zealand. All rights reserved. Optimized by{' '}
+        <a href="https://leoneil.com">Leoneil</a>
+      </div>
+    </div>
+  </div>
+</footer>

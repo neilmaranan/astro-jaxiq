@@ -1,0 +1,31 @@
+---
+import type { CollectionEntry } from 'astro:content';
+
+interface Props {
+  entry: CollectionEntry<'posts'>;
+  excerpt?: string;
+}
+const { entry, excerpt } = Astro.props;
+const image = entry.data.featuredImage;
+const imgSrc = image ? (typeof image === 'string' ? image : image.src) : null;
+const imgWidth = image && typeof image !== 'string' ? image.width : undefined;
+const imgHeight = image && typeof image !== 'string' ? image.height : undefined;
+---
+<article class="post-card">
+  <a href={`/${entry.id}/`} class="post-thumbnail">
+    {imgSrc && (
+      <img
+        src={imgSrc}
+        alt={entry.data.featuredImageAlt || entry.data.title}
+        width={imgWidth}
+        height={imgHeight}
+        loading="lazy"
+        decoding="async"
+      />
+    )}
+  </a>
+  <h2 class="entry-title"><a href={`/${entry.id}/`}>{entry.data.title}</a></h2>
+  <div class="entry-excerpt">
+    <p>{excerpt ?? entry.data.description}</p>
+  </div>
+</article>

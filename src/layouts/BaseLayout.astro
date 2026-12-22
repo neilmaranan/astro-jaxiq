@@ -1,0 +1,88 @@
+---
+import '../styles/hardinero.css';
+import '../styles/jaxiq.css';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import HeaderCode from '../components/HeaderCode.astro';
+import FooterCode from '../components/FooterCode.astro';
+import SchemaGraph from '../components/SchemaGraph.astro';
+import type { CollectionEntry } from 'astro:content';
+
+interface Props {
+  title: string;
+  description: string;
+  canonicalUrl: string;
+  ogImage?: string;
+  noindex?: boolean;
+  graph: object[];
+  latest?: CollectionEntry<'posts'>[];
+}
+const {
+  title,
+  description,
+  canonicalUrl,
+  ogImage = 'https://jaxiq.com/og-default.jpg',
+  noindex = false,
+  graph,
+  latest = [],
+} = Astro.props;
+---
+<!doctype html>
+<html lang="en-NZ">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    {noindex && <meta name="robots" content="noindex, follow" />}
+    <link rel="canonical" href={canonicalUrl} />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonicalUrl} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:locale" content="en_NZ" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Varela+Round&display=swap"
+      rel="stylesheet"
+    />
+    <script is:inline>
+      (function () {
+        try {
+          var t = localStorage.getItem('theme');
+          if (t === 'dark' || t === 'light') document.documentElement.dataset.theme = t;
+          else document.documentElement.dataset.theme = 'light';
+        } catch (e) {
+          document.documentElement.dataset.theme = 'light';
+        }
+      })();
+    </script>
+    <SchemaGraph graph={graph} />
+    <HeaderCode />
+  </head>
+  <body>
+    <Header />
+    <main class="site-main container">
+      <slot />
+    </main>
+    <Footer latest={latest} />
+    <script is:inline>
+      (function () {
+        var btn = document.querySelector('.theme-toggle');
+        if (!btn) return;
+        btn.addEventListener('click', function () {
+          var root = document.documentElement;
+          var next = root.dataset.theme === 'dark' ? 'light' : 'dark';
+          root.dataset.theme = next;
+          try {
+            localStorage.setItem('theme', next);
+          } catch (e) {}
+        });
+      })();
+    </script>
+    <FooterCode />
+  </body>
+</html>

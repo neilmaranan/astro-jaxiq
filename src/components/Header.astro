@@ -1,0 +1,35 @@
+---
+import SiteSearch from './islands/SiteSearch.svelte';
+
+const nav = [
+  { label: 'Growing Guides', href: '/growing-guides/' },
+  { label: 'Garden Planning', href: '/garden-planning/' },
+  { label: 'Gardening Methods', href: '/gardening-methods/' },
+  { label: 'Soil and Composting', href: '/soil-fertiliser-and-compost/' },
+];
+---
+<header class="site-header">
+  <div class="container header-inner">
+    <div class="site-branding">
+      <a href="/" class="custom-logo-link" rel="home" aria-current="page">
+        <img src="/logo.png" class="custom-logo" alt="Jaxiq New Zealand" width="500" height="500" />
+      </a>
+    </div>
+    <div class="header-right">
+      <nav class="main-navigation" aria-label="Primary">
+        <ul id="menu-primary" class="menu">
+          {nav.map((item) => (
+            <li class="menu-item menu-item-type-taxonomy menu-item-object-category">
+              <a href={item.href}>{item.label}</a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+      <button type="button" class="theme-toggle" aria-label="Toggle dark mode">
+        <span class="theme-icon theme-icon-sun" aria-hidden="true">☀</span>
+        <span class="theme-icon theme-icon-moon" aria-hidden="true">☾</span>
+      </button>
+      <SiteSearch client:idle />
+    </div>
+  </div>
+</header>

@@ -1,0 +1,21 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { buildSchemaGraph } from '../lib/schema';
+
+const canonicalUrl = 'https://jaxiq.com/404/';
+const graph = buildSchemaGraph({ site: 'https://jaxiq.com', canonicalUrl });
+---
+
+<BaseLayout
+  title="Page not found | Jaxiq New Zealand"
+  description="The page you were looking for could not be found."
+  canonicalUrl={canonicalUrl}
+  noindex
+  graph={graph}
+>
+  <section class="error-404">
+    <h1>Page not found</h1>
+    <p>The page you were looking for could not be found.</p>
+    <p><a href="/">Return to the homepage</a></p>
+  </section>
+</BaseLayout>

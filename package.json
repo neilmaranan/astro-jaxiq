@@ -1,0 +1,40 @@
+{
+  "name": "jaxiq-astro",
+  "type": "module",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "astro dev",
+    "predev": "npm run sync:tags",
+    "build": "astro build && pagefind --site dist",
+    "prebuild": "npm run sync:tags",
+    "preview": "astro preview",
+    "check": "astro check",
+    "test": "tsx --test tests/*.test.ts",
+    "sync:tags": "tsx scripts/sync-tags.ts",
+    "verify": "npm run sync:tags && astro check && npm test && npm run build && node scripts/verify-jsonld.mjs && node scripts/verify-redirects.mjs"
+  },
+  "overrides": {
+    "@astrojs/language-server": "2.16.16"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.4",
+    "@types/js-yaml": "^4.0.9",
+    "@types/node": "^26.6.12",
+    "@types/turndown": "^5.0.6",
+    "pagefind": "^1.6.0",
+    "tsx": "^4.23.16",
+    "typescript": "^5.9.3"
+  },
+  "dependencies": {
+    "@astrojs/cloudflare": "^12.6.13",
+    "@astrojs/rss": "^4.0.20",
+    "@astrojs/sitemap": "^3.7.8",
+    "@astrojs/svelte": "^7.2.5",
+    "astro": "^5.18.2",
+    "js-yaml": "^5.6.1",
+    "svelte": "^5.63.0",
+    "turndown": "^7.2.5",
+    "turndown-plugin-gfm": "^1.0.2"
+  }
+}

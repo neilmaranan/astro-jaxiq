@@ -1,0 +1,44 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PostCard from '../components/PostCard.astro';
+import Pagination from '../components/Pagination.astro';
+import { buildSchemaGraph } from '../lib/schema';
+import { PAGE_SIZE, paginate } from '../lib/routes';
+import heroImage from '../assets/posts/hero.jpg';
+
+const all = (await getCollection('posts'))
+  .filter((p) => !p.data.draft)
+  .sort((a, b) => b.data.publishDate.getTime() - a.data.publishDate.getTime());
+const items = all.slice(0, PAGE_SIZE);
+const totalPages = paginate(all, PAGE_SIZE).length;
+const canonicalUrl = 'https://jaxiq.com/';
+const graph = buildSchemaGraph({ site: 'https://jaxiq.com', canonicalUrl });
+---
+
+<BaseLayout
+  title="Jaxiq New Zealand | Gardening Community & Resources"
+  description="Connect with fellow gardening enthusiasts across New Zealand. Discover expert tips, local plant guides, and a supportive community to grow your garden."
+  canonicalUrl={canonicalUrl}
+  graph={graph}
+>
+  <section class="hero-section hero-grid-layout">
+    <div class="hero-content-column">
+      <h2 class="hero-title">Welcome to Jaxiq New Zealand</h2>
+      <p class="hero-subtitle">Bringing New Zealanders together through gardening.</p>
+    </div>
+    <div class="hero-image-column">
+      <img src={heroImage.src} alt="Jaxiq New Zealand" class="hero-custom-image" width={heroImage.width} height={heroImage.height} />
+    </div>
+  </section>
+
+  <div class="post-grid">
+    {items.map((entry) => <PostCard entry={entry} />)}
+  </div>
+
+  <Pagination
+    currentPage={1}
+    totalPages={totalPages}
+    hrefFor={(page) => (page === 1 ? '/' : `/page/${page}/`)}
+  />
+</BaseLayout>

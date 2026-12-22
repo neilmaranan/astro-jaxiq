@@ -1,0 +1,132 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { render } from 'astro:content';
+import BaseLayout from './BaseLayout.astro';
+import QuickFacts from '../components/QuickFacts.astro';
+import RegionalTable from '../components/RegionalTable.astro';
+import RegionalCalendarFilter from '../components/islands/RegionalCalendarFilter.svelte';
+import FaqSection from '../components/FaqSection.astro';
+import RelatedPosts from '../components/RelatedPosts.astro';
+import AuthorBox from '../components/AuthorBox.astro';
+import { buildSchemaGraph } from '../lib/schema';
+import { humanizeTag } from '../lib/tags';
+
+interface Props {
+  entry: CollectionEntry<'posts'>;
+  related: CollectionEntry<'posts'>[];
+}
+const { entry, related } = Astro.props;
+const { Content } = await render(entry);
+const data = entry.data;
+const site = 'https://jaxiq.com';
+const canonicalUrl = `${site}/${entry.id}/`;
+const image = data.featuredImage;
+const imageUrl = image ? (typeof image === 'string' ? image : new URL(image.src, site).href) : undefined;
+const graph = buildSchemaGraph({
+  site,
+  canonicalUrl,
+  post: {
+    title: data.title,
+    description: data.description,
+    publishDate: data.publishDate,
+    updatedDate: data.updatedDate,
+    image: imageUrl,
+    category: data.category,
+    tags: data.tags,
+    author: data.author,
+    faqs: data.faqs,
+  },
+  breadcrumbs: [
+    { name: 'Home', url: `${site}/` },
+    ...(data.category
+      ? [{ name: humanizeTag(data.category), url: `${site}/${data.category}/` }]
+      : []),
+    { name: data.title, url: canonicalUrl },
+  ],
+});
+const dateLabel = new Intl.DateTimeFormat('en-NZ', { dateStyle: 'long' }).format(data.publishDate);
+---
+
+<BaseLayout
+  title={`${data.title} | Jaxiq New Zealand`}
+  description={data.description}
+  canonicalUrl={canonicalUrl}
+  ogImage={imageUrl}
+  noindex={data.noindex}
+  graph={graph}
+>
+  <article class="single-post-container content-width-full">
+    <header class="entry-header">
+      <h1 class="single-title">{data.title}</h1>
+      <div class="post-meta">
+        <span class="post-date">{dateLabel}</span>
+        <span class="post-category">
+          <a href={`/${data.category}/`}>{humanizeTag(data.category)}</a>
+        </span>
+      </div>
+    </header>
+
+    {data.summary && <div class="summary-callout">{data.summary}</div>}
+
+    {data.quickFacts && <QuickFacts facts={data.quickFacts} />}
+
+    {image && (
+      <figure class="single-thumbnail">
+        {typeof image === 'string' ? (
+          <img
+            src={image}
+            alt={data.featuredImageAlt || data.title}
+            loading="eager"
+            decoding="async"
+          />
+        ) : (
+          <img
+            src={image.src}
+            alt={data.featuredImageAlt || data.title}
+            width={image.width}
+            height={image.height}
+            loading="eager"
+            decoding="async"
+          />
+        )}
+      </figure>
+    )}
+
+    {data.regionalWindows && data.regionalWindows.length > 0 && (
+      <>
+        <RegionalTable windows={data.regionalWindows} static />
+        <RegionalCalendarFilter windows={data.regionalWindows} client:visible />
+      </>
+    )}
+
+    <div class="post-content">
+      <Content />
+    </div>
+
+    {data.faqs.length > 0 && <FaqSection faqs={data.faqs} />}
+
+    <slot name="trailer" />
+
+    <RelatedPosts posts={related} />
+
+    <div class="meta-box">
+      <div class="meta-categories">
+        Categories:
+        <a href={`/${data.category}/`}>{humanizeTag(data.category)}</a>
+      </div>
+      {data.tags.length > 0 && (
+        <div class="meta-tags">
+          Tags:{' '}
+          {data.tags.map((tag, i) => (
+            <>
+              {i > 0 && ', '}
+              <a href={`/tag/${tag}/`} rel="tag">{humanizeTag(tag)}</a>
+            </>
+          ))}
+        </div>
+      )}
+    </div>
+
+    <AuthorBox author={data.author} />
+  </article>
+</BaseLayout>

@@ -1,0 +1,11 @@
+---
+interface Props {
+  author: string;
+}
+const { author } = Astro.props;
+---
+
+<aside class="author-box">
+  <h2>About the author</h2>
+  <p>{author}</p>
+</aside>

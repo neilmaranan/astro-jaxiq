@@ -1,0 +1,37 @@
+[
+  {
+    "slug": "garden-planning",
+    "name": "Garden Planning",
+    "description": ""
+  },
+  {
+    "slug": "gardening-methods",
+    "name": "Gardening Methods",
+    "description": ""
+  },
+  {
+    "slug": "growing-guides",
+    "name": "Growing Guides",
+    "description": ""
+  },
+  {
+    "slug": "pest-and-plant-problems",
+    "name": "Pest and Plant Problems",
+    "description": ""
+  },
+  {
+    "slug": "seasonal-guides",
+    "name": "Seasonal Guides",
+    "description": ""
+  },
+  {
+    "slug": "soil-fertiliser-and-compost",
+    "name": "Soil, Fertiliser, and Compost",
+    "description": ""
+  },
+  {
+    "slug": "uncategorized",
+    "name": "Uncategorized",
+    "description": ""
+  }
+]

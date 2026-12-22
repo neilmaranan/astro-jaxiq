@@ -1,0 +1,41 @@
+---
+interface RegionalWindow {
+  region: string;
+  sowIndoors?: string;
+  sowOutdoors?: string;
+  transplant?: string;
+  harvest?: string;
+}
+interface Props {
+  windows: RegionalWindow[];
+  static?: boolean;
+}
+const { windows, static: isStatic = false } = Astro.props;
+---
+
+{windows.length > 0 && (
+  <div class="regional-table-wrap" data-regional-static={isStatic ? '' : undefined}>
+    <table>
+      <thead>
+        <tr>
+          <th scope="col">Region</th>
+          <th scope="col">Sow Indoors</th>
+          <th scope="col">Sow Outdoors</th>
+          <th scope="col">Transplant</th>
+          <th scope="col">Harvest</th>
+        </tr>
+      </thead>
+      <tbody>
+        {windows.map((w) => (
+          <tr>
+            <td>{w.region}</td>
+            <td>{w.sowIndoors ?? ''}</td>
+            <td>{w.sowOutdoors ?? ''}</td>
+            <td>{w.transplant ?? ''}</td>
+            <td>{w.harvest ?? ''}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+)}

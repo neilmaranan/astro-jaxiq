@@ -1,0 +1,48 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { render } from 'astro:content';
+import BaseLayout from './BaseLayout.astro';
+import ContactForm from '../components/islands/ContactForm.svelte';
+import Guestbook from '../components/islands/Guestbook.svelte';
+import { buildSchemaGraph } from '../lib/schema';
+
+interface Props {
+  entry: CollectionEntry<'pages'>;
+}
+const { entry } = Astro.props;
+const { Content } = await render(entry);
+const data = entry.data;
+const site = 'https://jaxiq.com';
+const canonicalUrl = `${site}/${entry.id}/`;
+const graph = buildSchemaGraph({
+  site,
+  canonicalUrl,
+  breadcrumbs: [
+    { name: 'Home', url: `${site}/` },
+    { name: data.title, url: canonicalUrl },
+  ],
+});
+const siteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY ?? '';
+---
+
+<BaseLayout
+  title={`${data.title} | Jaxiq New Zealand`}
+  description={data.description}
+  canonicalUrl={canonicalUrl}
+  noindex={data.noindex}
+  graph={graph}
+>
+  <article class="single-page-container content-width-full">
+    <header class="entry-header">
+      <h1 class="single-title">{data.title}</h1>
+    </header>
+
+    <div class="post-content">
+      <Content />
+    </div>
+
+    {data.widget === 'contact' && <ContactForm siteKey={siteKey} client:visible />}
+    {data.widget === 'guestbook' && <Guestbook siteKey={siteKey} client:visible />}
+    {data.widget === 'embed' && <slot name="embed" />}
+  </article>
+</BaseLayout>

@@ -1,0 +1,153 @@
+---
+import type { GetStaticPaths } from 'astro';
+import { getCollection, type CollectionEntry } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PostLayout from '../layouts/PostLayout.astro';
+import PageLayout from '../layouts/PageLayout.astro';
+import PostCard from '../components/PostCard.astro';
+import Pagination from '../components/Pagination.astro';
+import { buildListingPaths } from '../lib/routes';
+import { getRelatedPosts } from '../lib/related-posts';
+import { buildSchemaGraph } from '../lib/schema';
+import categories from '../data/categories.json';
+import tagsData from '../data/tags.json';
+
+type Props =
+  | { kind: 'post'; entry: CollectionEntry<'posts'>; related: CollectionEntry<'posts'>[] }
+  | { kind: 'page'; entry: CollectionEntry<'pages'> }
+  | {
+      kind: 'archive';
+      title: string;
+      description: string;
+      items: CollectionEntry<'posts'>[];
+      page: number;
+      totalPages: number;
+      base: string;
+    };
+
+export const getStaticPaths = (async () => {
+  const allPosts = (await getCollection('posts'))
+    .filter((post) => !post.data.draft)
+    .sort((a, b) => b.data.publishDate.getTime() - a.data.publishDate.getTime());
+  const pages = (await getCollection('pages')).filter((page) => !page.data.draft);
+
+  const paths: { params: { slug: string }; props: Props }[] = [];
+
+  for (const entry of allPosts) {
+    paths.push({
+      params: { slug: entry.id },
+      props: { kind: 'post', entry, related: getRelatedPosts(entry, allPosts) },
+    });
+  }
+
+  for (const entry of pages) {
+    paths.push({ params: { slug: entry.id }, props: { kind: 'page', entry } });
+  }
+
+  const categorySlugs = new Set<string>([
+    ...categories.map((c) => c.slug),
+    ...allPosts.map((p) => p.data.category).filter(Boolean),
+  ]);
+  const categoryMeta = new Map(categories.map((c) => [c.slug, c]));
+
+  for (const slug of categorySlugs) {
+    const items = allPosts.filter((p) => p.data.category === slug);
+    const meta = categoryMeta.get(slug);
+    const title = meta?.name || slug.replace(/-/g, ' ');
+    const description =
+      meta?.description || `Browse ${title} articles and guides from New Zealand.`;
+    for (const listing of buildListingPaths(`/${slug}/`, items)) {
+      paths.push({
+        params: { slug: listing.path.replace(/^\/|\/$/g, '') },
+        props: {
+          kind: 'archive',
+          title,
+          description,
+          items: listing.items,
+          page: listing.page,
+          totalPages: listing.totalPages,
+          base: `/${slug}/`,
+        },
+      });
+    }
+  }
+
+  const tagMeta = new Map(tagsData.map((t) => [t.slug, t.name]));
+  const allTagSlugs = new Set<string>(allPosts.flatMap((p) => p.data.tags));
+  for (const slug of allTagSlugs) {
+    const items = allPosts.filter((p) => p.data.tags.includes(slug));
+    const name = tagMeta.get(slug) || slug.replace(/-/g, ' ');
+    const description = `Posts tagged ${name} from New Zealand.`;
+    for (const listing of buildListingPaths(`/tag/${slug}/`, items)) {
+      paths.push({
+        params: { slug: listing.path.replace(/^\/|\/$/g, '') },
+        props: {
+          kind: 'archive',
+          title: name,
+          description,
+          items: listing.items,
+          page: listing.page,
+          totalPages: listing.totalPages,
+          base: `/tag/${slug}/`,
+        },
+      });
+    }
+  }
+
+  return paths;
+}) satisfies GetStaticPaths;
+
+const props = Astro.props as Props;
+
+let canonicalUrl = '';
+let graph: object[] = [];
+let archiveTitle = '';
+let archiveDescription = '';
+let archiveBase = '';
+let archivePage = 1;
+let archiveTotalPages = 1;
+let archiveItems: CollectionEntry<'posts'>[] = [];
+
+if (props.kind === 'archive') {
+  archiveTitle = props.title;
+  archiveDescription = props.description;
+  archiveBase = props.base;
+  archivePage = props.page;
+  archiveTotalPages = props.totalPages;
+  archiveItems = props.items;
+  canonicalUrl = `https://jaxiq.com${archiveBase}${archivePage > 1 ? `page/${archivePage}/` : ''}`;
+  graph = buildSchemaGraph({
+    site: 'https://jaxiq.com',
+    canonicalUrl,
+    breadcrumbs: [
+      { name: 'Home', url: 'https://jaxiq.com/' },
+      { name: archiveTitle, url: canonicalUrl },
+    ],
+  });
+}
+---
+
+{props.kind === 'post' && <PostLayout entry={props.entry} related={props.related} />}
+
+{props.kind === 'page' && <PageLayout entry={props.entry} />}
+
+{props.kind === 'archive' && (
+  <BaseLayout
+    title={`${archiveTitle} | Jaxiq New Zealand`}
+    description={archiveDescription}
+    canonicalUrl={canonicalUrl}
+    graph={graph}
+  >
+    <header class="archive-header">
+      <h1 class="archive-title">{archiveTitle}</h1>
+    </header>
+    <div class="post-grid">
+      {archiveItems.map((entry) => <PostCard entry={entry} />)}
+    </div>
+    <Pagination
+      currentPage={archivePage}
+      totalPages={archiveTotalPages}
+      hrefFor={(page) => (page === 1 ? archiveBase : `${archiveBase}page/${page}/`)}
+    />
+  </BaseLayout>
+)}
